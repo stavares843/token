@@ -44,6 +44,8 @@
       .token-type {
         color: #9b9b9b;
         margin: 10px 0;
+        font-size: inherit;
+        font-weight: normal;
       }
       .uuid {
         word-break: break-all;
@@ -81,7 +83,9 @@
         margin-bottom: 10px;
       }
       .token-permissions-title {
+        margin: 0;
         font-size: 16px;
+        font-weight: normal;
         color: #ffffff;
         text-transform: uppercase;
       }
@@ -98,7 +102,7 @@
         border-bottom: 1px solid #333;
         font: inherit;
       }
-      .active, .accordion:hover {
+      .accordion[aria-expanded="true"], .accordion:hover {
         background-color: #333;
       }
       .accordion:after {
@@ -107,17 +111,71 @@
         font-weight: bold;
         position: absolute;
         right: 10px;
+        top: 50%;
+        transform: translateY(-50%);
       }
-      .active:after {
+      .accordion[aria-expanded="true"]:after {
         content: "\2212";
       }
       .panel {
         padding: 0 18px;
         background-color: black;
-        max-height: 0;
-        overflow: hidden;
-        transition: max-height 0.2s ease-out;
         border-bottom: 1px solid #333;
+      }
+      .panel[hidden] {
+        display: none;
+      }
+      .grant-heading {
+        margin: 0;
+        font-size: inherit;
+        font-weight: normal;
+      }
+      .repo-name {
+        margin-right: 8px;
+      }
+      .status-valid { background-color: #27ae60; }
+      .status-soon { background-color: #f1c40f; }
+      .status-expired { background-color: #e74c3c; }
+      .status-revoked { background-color: #8a8a8a; }
+      .token-dates {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px 12px;
+        justify-content: space-between;
+        color: #9b9b9b;
+        margin-bottom: 16px;
+      }
+      .permission-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+      .grant-id {
+        color: #9b9b9b;
+        margin-top: 12px;
+        word-break: break-all;
+      }
+      .uuid-inline {
+        font-family: ui-monospace, Menlo, Consolas, monospace;
+        font-size: 12px;
+      }
+      .visually-hidden {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
+      .icon-button {
+        background: none;
+        border: none;
+        padding: 4px;
+        border-radius: 50%;
+        line-height: 1;
       }
       .token-info {
         border-top: 1px solid #333;
@@ -216,126 +274,181 @@
   </head>
   <body>
     <div id="particles-js"></div>
-    <div class="card">
-    <div class="token-info-fixed">
-      <span class="validity-indicator">Valid</span>
-      <div class="token-type">Fine-grained token</div>
-      <div class="uuid">018d894c-a56a-7d08-ad43-d94f12bccfcc</div>
-      <input class="description" placeholder="A brief description"></input>
-    </div>
-    <div class="accordion-container">
-      <div class="token-permissions-header">
-        <div class="token-permissions-title">Token Permissions</div>
-        <i id="toggle-all" class="fa-solid fa-circle-chevron-up"></i>
+    <main class="card" aria-labelledby="token-title">
+      <div class="token-info-fixed">
+        <span id="token-status" class="validity-indicator"></span>
+        <h1 id="token-title" class="token-type">Fine-grained token</h1>
+        <div class="uuid" id="token-id">018d894c-a56a-7d08-ad43-d94f12bccfcc</div>
+        <div class="token-dates" id="token-dates"></div>
+        <label class="visually-hidden" for="token-description">Token description</label>
+        <input id="token-description" class="description" type="text" placeholder="A brief description" autocomplete="off">
       </div>
-      <button class="accordion">DeterminateSystems/agenix-cli</button>
-      <div class="panel">
-        <div class="permissions-heading">Permissions</div>
-        <div class="permission">
-          <span><i class="fas fa-eye read-icon"></i>Read</span>
+      <section class="accordion-container" aria-labelledby="permissions-title">
+        <div class="token-permissions-header">
+          <h2 id="permissions-title" class="token-permissions-title">Token Permissions</h2>
+          <button type="button" id="toggle-all" class="icon-button" aria-expanded="false" aria-controls="grant-list" aria-label="Expand all">
+            <i class="fa-solid fa-circle-chevron-down" aria-hidden="true"></i>
+          </button>
         </div>
-        <div class="permission">
-          <span><i class="fas fa-pencil-alt write-icon"></i>Write</span>
-        </div>
-        <div class="token-info">
-          <div>Issued: <span>Thu Feb 08 2024</span></div>
-          <div>Expires: <span>Wed May 08 2024</span></div>
-        </div>
-        <button class="button revoke">Revoke</button>
-        <button class="button regenerate">Regenerate</button>
-      </div>
-      <button class="accordion">DeterminateSystems/flake-schemas</button>
-      <div class="panel">
-        <div class="permissions-heading">Permissions</div>
-        <div class="permission">
-          <span><i class="fas fa-eye read-icon"></i>Read</span>
-        </div>
-        <div class="permission">
-          <span><i class="fas fa-pencil-alt write-icon"></i>Write</span>
-        </div>
-        <!-- Issued and Expires information -->
-        <div class="token-info">
-          <div>Issued: <span>Thu Feb 08 2024</span></div>
-          <div>Expires: <span>Wed May 08 2024</span></div>
-        </div>
-        <!-- Action buttons -->
-        <button class="button revoke">Revoke</button>
-        <button class="button regenerate">Regenerate</button>
-      </div>
-      <!-- Third Accordion Button -->
-      <button class="accordion">DeterminateSystems/nix-netboot-serve</button>
-      <!-- Corresponding Panel for the Third Button -->
-      <div class="panel">
-        <!-- Permissions heading -->
-        <div class="permissions-heading">Permissions</div>
-        <div class="permission">
-          <span><i class="fas fa-eye read-icon"></i>Read</span>
-        </div>
-        <div class="permission">
-          <span><i class="fas fa-pencil-alt write-icon"></i>Write</span>
-        </div>
-        <!-- Issued and Expires information -->
-        <div class="token-info">
-          <div>Issued: <span>Thu Feb 08 2024</span></div>
-          <div>Expires: <span>Wed May 08 2024</span></div>
-        </div>
-        <button class="button revoke">Revoke</button>
-        <button class="button regenerate">Regenerate</button>
-      </div>
-      <button class="accordion">DeterminateSystems/nuenv</button>
-      <div class="panel">
-        <div class="permissions-heading">Permissions</div>
-        <div class="permission">
-          <span><i class="fas fa-eye read-icon"></i>Read</span>
-        </div>
-        <div class="permission">
-          <span><i class="fas fa-pencil-alt write-icon"></i>Write</span>
-        </div>
-        <div class="token-info">
-          <div>Issued: <span>Thu Feb 08 2024</span></div>
-          <div>Expires: <span>Wed May 08 2024</span></div>
-        </div>
-        <button class="button revoke">Revoke</button>
-        <button class="button regenerate">Regenerate</button>
-      </div>
-    </div>
-    </div>
+        <div id="grant-list"></div>
+      </section>
+    </main>
     <script>
-      var acc = document.getElementsByClassName("accordion");
-      var toggleAllIcon = document.getElementById('toggle-all');
-      var allOpen = false; // State to track if all accordions are open
-      
-      // Function to toggle individual accordion
-      function toggleAccordion(accordion) {
-        accordion.classList.toggle("active");
-        var panel = accordion.nextElementSibling;
-        if (panel.style.maxHeight) {
-          panel.style.maxHeight = null;
-        } else {
-          panel.style.maxHeight = panel.scrollHeight + "px";
-        }
+      // Sample data only. Dates are relative to today so the demo always shows
+      // a mix of states: valid, expiring soon and expired.
+      var SOON_DAYS = 7;
+      var today = startOfDay(new Date());
+
+      var token = {
+        issued: addDays(today, -30),
+        expires: addDays(today, 60)
+      };
+
+      var grants = [
+        { repo: 'acme/web',   perms: ['read', 'write'], id: '3f6c1a2e-9b7d-4c1e-8a55-0d2f4b6e7a90', issued: addDays(today, -30),  expires: addDays(today, 60) },
+        { repo: 'acme/api',   perms: ['read', 'write'], id: '7a1e5c3b-2d4f-4e8a-9b10-6c7d8e9f0a12', issued: addDays(today, -85),  expires: addDays(today, 5) },
+        { repo: 'acme/docs',  perms: ['read'],          id: 'c29d0e4f-5a6b-4c7d-8e9f-1a2b3c4d5e6f', issued: addDays(today, -120), expires: addDays(today, -30) },
+        { repo: 'acme/infra', perms: ['read'],          id: 'e8f7a6b5-c4d3-4e2f-9a1b-0c9d8e7f6a5b', issued: addDays(today, -10),  expires: addDays(today, 80) }
+      ];
+
+      var STATUS_LABELS = { valid: 'Valid', soon: 'Expires soon', expired: 'Expired', revoked: 'Revoked' };
+
+      function startOfDay(d) {
+        var x = new Date(d);
+        x.setHours(0, 0, 0, 0);
+        return x;
       }
-      
-      // Event listener for individual accordion buttons
-      for (let i = 0; i < acc.length; i++) {
-        acc[i].addEventListener("click", function() {
-          toggleAccordion(this);
+
+      function addDays(d, n) {
+        var x = new Date(d);
+        x.setDate(x.getDate() + n);
+        return x;
+      }
+
+      function statusOf(item) {
+        if (item.revoked) return 'revoked';
+        var now = new Date();
+        if (item.expires <= now) return 'expired';
+        if (item.expires - now <= SOON_DAYS * 864e5) return 'soon';
+        return 'valid';
+      }
+
+      function formatDate(d) {
+        return d.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+      }
+
+      function isoDate(d) {
+        return d.toISOString().slice(0, 10);
+      }
+
+      function el(tag, attrs, children) {
+        var node = document.createElement(tag);
+        Object.keys(attrs || {}).forEach(function (key) {
+          if (key === 'text') node.textContent = attrs[key];
+          else node.setAttribute(key, attrs[key]);
+        });
+        (children || []).forEach(function (child) { node.appendChild(child); });
+        return node;
+      }
+
+      function badge(status) {
+        return el('span', { 'class': 'validity-indicator status-' + status, text: STATUS_LABELS[status] });
+      }
+
+      function dateLine(label, date) {
+        return el('div', {}, [
+          document.createTextNode(label + ' '),
+          el('time', { datetime: isoDate(date), text: formatDate(date) })
+        ]);
+      }
+
+      function renderToken() {
+        var status = statusOf(token);
+        var tokenBadge = document.getElementById('token-status');
+        tokenBadge.className = 'validity-indicator status-' + status;
+        tokenBadge.textContent = STATUS_LABELS[status];
+        var dates = document.getElementById('token-dates');
+        dates.replaceChildren(dateLine('Issued:', token.issued), dateLine('Expires:', token.expires));
+      }
+
+      function renderPanel(i) {
+        var g = grants[i];
+        var perms = g.perms.map(function (p) {
+          var icon = p === 'read' ? 'fas fa-eye read-icon' : 'fas fa-pencil-alt write-icon';
+          return el('li', { 'class': 'permission' }, [
+            el('i', { 'class': icon, 'aria-hidden': 'true' }),
+            document.createTextNode(p === 'read' ? 'Read' : 'Write')
+          ]);
+        });
+        return [
+          el('div', { 'class': 'permissions-heading', id: 'perm-heading-' + i, text: 'Permissions' }),
+          el('ul', { 'class': 'permission-list', 'aria-labelledby': 'perm-heading-' + i }, perms),
+          el('div', { 'class': 'grant-id' }, [
+            document.createTextNode('ID: '),
+            el('span', { 'class': 'uuid-inline', text: g.id })
+          ]),
+          el('div', { 'class': 'token-info' }, [dateLine('Issued:', g.issued), dateLine('Expires:', g.expires)])
+        ];
+      }
+
+      function renderGrant(i) {
+        var g = grants[i];
+        var status = statusOf(g);
+        var button = document.getElementById('acc-' + i);
+        button.replaceChildren(el('span', { 'class': 'repo-name', text: g.repo }), badge(status));
+        document.getElementById('panel-' + i).replaceChildren.apply(document.getElementById('panel-' + i), renderPanel(i));
+      }
+
+      function buildList() {
+        var list = document.getElementById('grant-list');
+        grants.forEach(function (g, i) {
+          var button = el('button', {
+            type: 'button',
+            'class': 'accordion',
+            id: 'acc-' + i,
+            'aria-expanded': 'false',
+            'aria-controls': 'panel-' + i
+          });
+          button.addEventListener('click', function () {
+            setExpanded(i, button.getAttribute('aria-expanded') !== 'true');
+            syncToggleAll();
+          });
+          var panel = el('div', { 'class': 'panel', id: 'panel-' + i, role: 'region', 'aria-labelledby': 'acc-' + i, hidden: '' });
+          list.appendChild(el('h3', { 'class': 'grant-heading' }, [button]));
+          list.appendChild(panel);
+          renderGrant(i);
         });
       }
-      
-      // Event listener for the icon
-      toggleAllIcon.addEventListener('click', function() {
-        allOpen = !allOpen;
-        for (let i = 0; i < acc.length; i++) {
-          if (allOpen) {
-            acc[i].classList.add("active");
-            acc[i].nextElementSibling.style.maxHeight = acc[i].nextElementSibling.scrollHeight + "px";
-          } else {
-            acc[i].classList.remove("active");
-            acc[i].nextElementSibling.style.maxHeight = null;
-          }
-        }
+
+      function setExpanded(i, open) {
+        document.getElementById('acc-' + i).setAttribute('aria-expanded', String(open));
+        document.getElementById('panel-' + i).hidden = !open;
+      }
+
+      function allExpanded() {
+        return grants.every(function (g, i) {
+          return document.getElementById('acc-' + i).getAttribute('aria-expanded') === 'true';
+        });
+      }
+
+      // Toggle-all state is always derived from the panels, never stored separately.
+      function syncToggleAll() {
+        var open = allExpanded();
+        var toggle = document.getElementById('toggle-all');
+        toggle.setAttribute('aria-expanded', String(open));
+        toggle.setAttribute('aria-label', open ? 'Collapse all' : 'Expand all');
+        toggle.querySelector('i').className = 'fa-solid ' + (open ? 'fa-circle-chevron-up' : 'fa-circle-chevron-down');
+      }
+
+      document.getElementById('toggle-all').addEventListener('click', function () {
+        var open = !allExpanded();
+        grants.forEach(function (g, i) { setExpanded(i, open); });
+        syncToggleAll();
       });
+
+      renderToken();
+      buildList();
+      syncToggleAll();
     </script>
     <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
     <script>
