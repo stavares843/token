@@ -210,6 +210,41 @@
       .button.regenerate:hover {
         background-color: #27ae60;
       }
+      .button.danger {
+        background-color: #c0392b;
+      }
+      .button.danger:hover {
+        background-color: #a93226;
+      }
+      .button:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+      .button.revoke:disabled:hover {
+        background-color: #333;
+      }
+      .confirm {
+        margin: 16px 0 0;
+        padding: 12px;
+        border: 1px solid #c0392b;
+        border-radius: 4px;
+      }
+      .confirm p {
+        margin: 0;
+        color: #e0e0e0;
+      }
+      .confirm .button {
+        margin: 12px 6px 0 0;
+      }
+      .panel .confirm {
+        margin-bottom: 20px;
+      }
+      .action-status {
+        margin: 12px 0 0;
+        min-height: 1.2em;
+        color: #9b9b9b;
+        font-size: 13px;
+      }
       /* Font Awesome icons */
       .read-icon {
         color: #27ae60;
@@ -292,6 +327,7 @@
         </div>
         <div id="grant-list"></div>
       </section>
+      <p id="action-status" class="action-status" role="status" aria-live="polite"></p>
     </main>
     <script>
       // Sample data only. Dates are relative to today so the demo always shows
@@ -387,8 +423,85 @@
             document.createTextNode('ID: '),
             el('span', { 'class': 'uuid-inline', text: g.id })
           ]),
-          el('div', { 'class': 'token-info' }, [dateLine('Issued:', g.issued), dateLine('Expires:', g.expires)])
+          el('div', { 'class': 'token-info' }, [dateLine('Issued:', g.issued), dateLine('Expires:', g.expires)]),
+          g.confirming ? renderConfirm(i) : renderActions(i)
         ];
+      }
+
+      function actionButton(label, cls, onClick, attrs) {
+        var b = el('button', Object.assign({ type: 'button', 'class': 'button ' + cls, text: label }, attrs || {}));
+        b.addEventListener('click', onClick);
+        return b;
+      }
+
+      function renderActions(i) {
+        var g = grants[i];
+        var revokeAttrs = { id: 'revoke-' + i, 'aria-describedby': 'acc-' + i };
+        if (g.revoked) revokeAttrs.disabled = '';
+        return el('div', { 'class': 'actions' }, [
+          actionButton('Revoke', 'revoke', function () {
+            g.confirming = true;
+            renderGrant(i);
+            document.getElementById('confirm-cancel-' + i).focus();
+          }, revokeAttrs),
+          actionButton('Regenerate', 'regenerate', function () { regenerate(i); },
+            { id: 'regenerate-' + i, 'aria-describedby': 'acc-' + i })
+        ]);
+      }
+
+      function renderConfirm(i) {
+        var g = grants[i];
+        var cancel = function () {
+          g.confirming = false;
+          renderGrant(i);
+          document.getElementById('revoke-' + i).focus();
+        };
+        var box = el('div', { 'class': 'confirm', role: 'group', 'aria-labelledby': 'confirm-text-' + i }, [
+          el('p', { id: 'confirm-text-' + i, text: 'Revoke access to ' + g.repo + '? Apps using this permission will stop working.' }),
+          actionButton('Cancel', 'cancel', cancel, { id: 'confirm-cancel-' + i }),
+          actionButton('Yes, revoke', 'revoke danger', function () { revoke(i); }, { id: 'confirm-revoke-' + i })
+        ]);
+        box.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape') cancel();
+        });
+        return box;
+      }
+
+      function announce(message) {
+        var status = document.getElementById('action-status');
+        status.textContent = '';
+        // Small delay so screen readers announce repeated messages too.
+        setTimeout(function () { status.textContent = message; }, 50);
+      }
+
+      function newId() {
+        if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+        var b = crypto.getRandomValues(new Uint8Array(16));
+        b[6] = (b[6] & 0x0f) | 0x40;
+        b[8] = (b[8] & 0x3f) | 0x80;
+        var h = Array.prototype.map.call(b, function (x) { return (x + 256).toString(16).slice(1); }).join('');
+        return [h.slice(0, 8), h.slice(8, 12), h.slice(12, 16), h.slice(16, 20), h.slice(20)].join('-');
+      }
+
+      function revoke(i) {
+        var g = grants[i];
+        g.confirming = false;
+        g.revoked = true;
+        renderGrant(i);
+        document.getElementById('regenerate-' + i).focus();
+        announce('Access to ' + g.repo + ' revoked.');
+      }
+
+      function regenerate(i) {
+        var g = grants[i];
+        g.id = newId();
+        g.issued = startOfDay(new Date());
+        g.expires = addDays(g.issued, 90);
+        g.revoked = false;
+        g.confirming = false;
+        renderGrant(i);
+        document.getElementById('regenerate-' + i).focus();
+        announce('New token ID for ' + g.repo + '. Expires ' + formatDate(g.expires) + '.');
       }
 
       function renderGrant(i) {
